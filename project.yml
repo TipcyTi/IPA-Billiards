@@ -1,4 +1,4 @@
-name: MyApp
+name: NoirEight
 options:
   bundleIdPrefix: com.tipcyti
   deploymentTarget:
@@ -10,32 +10,36 @@ settings:
     SWIFT_STRICT_CONCURRENCY: minimal
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
 targets:
-  MyApp:
+  NoirEight:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
     sources:
-      - path: Sources/MyApp
+      - path: Sources/NoirEight
+      - path: Web/index.html
+        buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.tipcyti.aichat
-        PRODUCT_NAME: MyApp
+        PRODUCT_BUNDLE_IDENTIFIER: com.tipcyti.noireight
+        PRODUCT_NAME: NoirEight
         INFOPLIST_FILE: Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "2"
+        CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_IDENTITY: ""
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGN_STYLE: Manual
         ENABLE_BITCODE: "NO"
         SUPPORTS_MACCATALYST: "NO"
+        GENERATE_INFOPLIST_FILE: "NO"
+        DEVELOPMENT_TEAM: ""
 schemes:
-  MyApp:
+  NoirEight:
     build:
       targets:
-        MyApp: all
+        NoirEight: all
     run:
       config: Debug
     archive:

@@ -19,36 +19,68 @@ jobs:
       - name: Toolchain
         run: |
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
           brew install xcodegen
 
       - name: Generate project
         run: xcodegen generate
 
-      - name: Build archive
+      - name: Build archive (unsigned)
         run: |
+          set -o pipefail
           xcodebuild archive \
-            -project MyApp.xcodeproj \
-            -scheme MyApp \
+            -project NoirEight.xcodeproj \
+            -scheme NoirEight \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath build/MyApp.xcarchive \
+            -archivePath build/NoirEight.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            | tee build.log
 
       - name: Package IPA
         run: |
-          APP="build/MyApp.xcarchive/Products/Applications/MyApp.app"
-          ls -la "$APP"
-          file "$APP/MyApp"
+          APP="build/NoirEight.xcarchive/Products/Applications/NoirEight.app"
+          test -f "$APP/NoirEight"
+          test -f "$APP/index.html"
+          file "$APP/NoirEight"
+          lipo -info "$APP/NoirEight"
           mkdir -p Payload
           cp -R "$APP" Payload/
-          zip -qry MyApp-unsigned.ipa Payload
-          ls -lh MyApp-unsigned.ipa
+          zip -qry -X NoirEight-1.0-unsigned.ipa Payload
+          ls -lh NoirEight-1.0-unsigned.ipa
+          unzip -l NoirEight-1.0-unsigned.ipa
+
+      - name: Verify unsigned
+        run: |
+          set -e
+          APP="build/NoirEight.xcarchive/Products/Applications/NoirEight.app"
+          for f in "$APP/_CodeSignature" "$APP/embedded.mobileprovision" "$APP/CodeResources" "$APP/SC_Info"; do
+            if [ -e "$f" ]; then
+              echo "unexpected signing material: $f"
+              exit 1
+            fi
+          done
+          if unzip -l NoirEight-1.0-unsigned.ipa | grep -E '_CodeSignature|embedded\.mobileprovision|CodeResources|SC_Info'; then
+            echo "signing material found inside IPA"
+            exit 1
+          fi
+          echo "unsigned bundle OK"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MyApp-unsigned-ipa
-          path: MyApp-unsigned.ipa
+          name: NoirEight-1.0-unsigned-ipa
+          path: NoirEight-1.0-unsigned.ipa
           if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
