@@ -127,6 +127,7 @@ final class PipsView: UIView {
     var isEight = false
     var isEmpty = true
     var compact = false
+    var onLightBackground = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -148,7 +149,7 @@ final class PipsView: UIView {
             for index in 0..<7 {
                 let x = CGFloat(index) * (size + gap)
                 let circle = CGRect(x: x, y: (rect.height - size) / 2, width: size, height: size)
-                ctx.setStrokeColor(Theme.line.cgColor)
+                ctx.setStrokeColor(onLightBackground ? UIColor(white: 0, alpha: 0.28).cgColor : Theme.line.cgColor)
                 ctx.setLineWidth(1)
                 ctx.strokeEllipse(in: circle)
             }
@@ -160,7 +161,7 @@ final class PipsView: UIView {
             let circle = CGRect(x: 0, y: (rect.height - size) / 2, width: size, height: size)
             ctx.setFillColor(UIColor(hex: 0x151515).cgColor)
             ctx.fillEllipse(in: circle)
-            ctx.setStrokeColor(Theme.ink.withAlphaComponent(0.34).cgColor)
+            ctx.setStrokeColor(onLightBackground ? UIColor(white: 0, alpha: 0.42).cgColor : Theme.ink.withAlphaComponent(0.34).cgColor)
             ctx.setLineWidth(1)
             ctx.strokeEllipse(in: circle)
             drawCentered("8", in: circle, fontSize: size * 0.5, color: Theme.ink)
@@ -324,6 +325,8 @@ final class PlayerCardView: UIView {
         badgeLabel.textColor = foreground
         badgeLabel.layer.borderColor = foreground.withAlphaComponent(active ? 0.72 : 0.62).cgColor
         metaLabel.textColor = active ? UIColor(white: 0, alpha: 0.56) : Theme.dim
+        pipsView.onLightBackground = active
+        pipsView.setNeedsDisplay()
     }
 
     override func layoutSubviews() {

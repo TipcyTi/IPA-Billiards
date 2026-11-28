@@ -9,6 +9,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        configureAudioSession()
+
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.backgroundColor = UIColor(red: 5.0 / 255.0, green: 5.0 / 255.0, blue: 5.0 / 255.0, alpha: 1)
         window.rootViewController = GameViewController()
@@ -16,7 +18,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         self.window = window
 
         application.isIdleTimerDisabled = true
-        configureAudioSession()
         return true
     }
 
