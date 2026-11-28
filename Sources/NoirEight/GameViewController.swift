@@ -74,6 +74,16 @@ final class GameViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         startDisplayLink()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-smoke") {
+            hasPresentedIntro = true
+            engine.gameStarted = true
+            engine.setupGame()
+            intro.isHidden = true
+            refreshHUD()
+            return
+        }
+        #endif
         guard !hasPresentedIntro else { return }
         hasPresentedIntro = true
         intro.showIntro(animated: true)

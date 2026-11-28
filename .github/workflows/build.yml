@@ -83,3 +83,61 @@ jobs:
           path: build.log
           if-no-files-found: ignore
           retention-days: 7
+
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project NoirEight.xcodeproj \
+            -scheme NoirEight \
+            -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee sim-build.log
+
+      - name: Launch and screenshot
+        run: |
+          set -e
+          DEVICE=$(xcrun simctl list devices available | grep -m1 'iPhone 16' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "simulator device: $DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          APP="build/sim/Build/Products/Debug-iphonesimulator/NoirEight.app"
+          xcrun simctl install "$DEVICE" "$APP"
+
+          xcrun simctl launch "$DEVICE" com.tipcyti.noireight
+          sleep 3
+          xcrun simctl io "$DEVICE" screenshot simulator-intro.png
+          xcrun simctl terminate "$DEVICE" com.tipcyti.noireight || true
+
+          xcrun simctl launch "$DEVICE" com.tipcyti.noireight -smoke
+          sleep 3
+          xcrun simctl io "$DEVICE" screenshot simulator-game.png
+          xcrun simctl terminate "$DEVICE" com.tipcyti.noireight || true
+
+      - name: Upload simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-smoke
+          path: |
+            simulator-intro.png
+            simulator-game.png
+            sim-build.log
+          if-no-files-found: ignore
+          retention-days: 30
