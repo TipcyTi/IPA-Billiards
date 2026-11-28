@@ -272,7 +272,7 @@ final class PlayerCardView: UIView {
         let isActive = engine.phase == .over ? engine.winner == player : engine.current == player
         let onEight = group.map { engine.groupRemaining($0) == 0 } ?? false
         self.active = isActive
-        self.short = bounds.height < 46
+        self.short = bounds.height < 50
 
         indexLabel.text = "P\(player + 1)"
         nameLabel.text = BallPalette.playerName(player)
@@ -331,7 +331,7 @@ final class PlayerCardView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        short = bounds.height < 46
+        short = bounds.height < 50
         let padX: CGFloat = short ? 8 : 11
         let padY: CGFloat = short ? 5 : 8
         let topHeight: CGFloat = short ? 14 : 16
