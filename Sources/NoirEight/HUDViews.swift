@@ -651,8 +651,8 @@ final class DockView: UIView {
         noteLabel.font = Theme.font(short ? 6 : 7, weight: .regular)
 
         dot.frame = CGRect(x: 0, y: short ? 6 : 5, width: 5, height: 5)
-        turnLabel.frame = CGRect(x: 14, y: short ? 0 : 0, width: bounds.width - 150, height: 16)
-        hintLabel.frame = CGRect(x: 14, y: short ? 14 : 17, width: bounds.width - 130, height: 14)
+        turnLabel.frame = CGRect(x: 14, y: 0, width: bounds.width - 150, height: short ? 13 : 16)
+        hintLabel.frame = CGRect(x: 14, y: short ? 13 : 17, width: bounds.width - 130, height: 14)
         noteLabel.isHidden = bounds.width < 600
         noteLabel.frame = CGRect(x: bounds.width - 130, y: bounds.height - 12, width: 130, height: 10)
     }

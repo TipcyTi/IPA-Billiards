@@ -72,7 +72,7 @@ final class StartButton: UIControl {
 final class HelpItemView: UIView {
     private let numberLabel = UILabel()
     private let textLabel = UILabel()
-    private let vertical: Bool
+    var vertical: Bool
 
     init(number: String, text: String, vertical: Bool) {
         self.vertical = vertical
@@ -136,7 +136,11 @@ final class HelpView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if bounds.width < 430 {
+        let vertical = bounds.width < 430
+        for item in items {
+            item.vertical = vertical
+        }
+        if vertical {
             let rowHeight: CGFloat = 20
             for (index, item) in items.enumerated() {
                 item.frame = CGRect(
