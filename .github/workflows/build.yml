@@ -86,7 +86,7 @@ jobs:
 
   simulator:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -117,21 +117,33 @@ jobs:
 
       - name: Launch and screenshot
         run: |
-          set -e
+          set -eux
           DEVICE=$(xcrun simctl list devices available | grep -m1 'iPhone 16' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "simulator device: $DEVICE"
           xcrun simctl boot "$DEVICE" || true
-          xcrun simctl bootstatus "$DEVICE" -b
+          for i in $(seq 1 60); do
+            if xcrun simctl list devices | grep "$DEVICE" | grep -q 'Booted'; then
+              echo "simulator booted after ${i} checks"
+              break
+            fi
+            sleep 2
+          done
+          xcrun simctl list devices | grep "$DEVICE" || true
           APP="build/sim/Build/Products/Debug-iphonesimulator/NoirEight.app"
-          xcrun simctl install "$DEVICE" "$APP"
+          for i in $(seq 1 12); do
+            if xcrun simctl install "$DEVICE" "$APP"; then
+              break
+            fi
+            sleep 5
+          done
 
           xcrun simctl launch "$DEVICE" com.tipcyti.noireight
-          sleep 3
+          sleep 4
           xcrun simctl io "$DEVICE" screenshot simulator-intro.png
           xcrun simctl terminate "$DEVICE" com.tipcyti.noireight || true
 
           xcrun simctl launch "$DEVICE" com.tipcyti.noireight -smoke
-          sleep 3
+          sleep 4
           xcrun simctl io "$DEVICE" screenshot simulator-game.png
           xcrun simctl terminate "$DEVICE" com.tipcyti.noireight || true
 
