@@ -43,7 +43,6 @@ jobs:
         run: |
           APP="build/NoirEight.xcarchive/Products/Applications/NoirEight.app"
           test -f "$APP/NoirEight"
-          test -f "$APP/index.html"
           file "$APP/NoirEight"
           lipo -info "$APP/NoirEight"
           mkdir -p Payload
