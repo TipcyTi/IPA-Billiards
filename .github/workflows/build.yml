@@ -96,6 +96,11 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
+      - name: Inspect simulator runtimes
+        run: |
+          xcrun simctl list runtimes || true
+          xcrun simctl list devices available || true
+
       - name: Build for simulator
         run: |
           set -o pipefail
