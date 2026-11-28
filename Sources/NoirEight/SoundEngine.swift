@@ -81,58 +81,82 @@ final class SoundEngine {
 
     private func buildBuffers() {
         buffers["click"] = makeBuffer(duration: 0.075) { t in
-            let noise = Double.random(in: -1...1)
-            let body = sin(2 * .pi * (168 + 40 * exp(-t * 60)) * t)
-            let envelope = exp(-t * 75)
-            return Float((noise * 0.35 + body * 0.65) * envelope)
+            let noise: Double = Double.random(in: -1...1)
+            let frequency: Double = 168 + 40 * exp(-t * 60)
+            let body: Double = sin(2 * Double.pi * frequency * t)
+            let envelope: Double = exp(-t * 75)
+            let mixed: Double = noise * 0.35 + body * 0.65
+            return Float(mixed * envelope)
         }
 
+        var strikeLow: Double = 0
         buffers["strike"] = makeBuffer(duration: 0.12) { t in
-            let noise = Double.random(in: -1...1)
-            var low = 0.0
-            low += (noise - low) * 0.12
-            let body = sin(2 * .pi * (118 - 50 * min(t / 0.09, 1)) * t)
-            let crack = sin(2 * .pi * 2_600 * t)
-            let envelope = exp(-t * 38)
-            return Float((low * 0.55 + body * 0.35 + crack * 0.10 * exp(-t * 120)) * envelope)
+            let noise: Double = Double.random(in: -1...1)
+            strikeLow += (noise - strikeLow) * 0.12
+            let bodyFrequency: Double = 118 - 50 * min(t / 0.09, 1)
+            let body: Double = sin(2 * Double.pi * bodyFrequency * t)
+            let crack: Double = sin(2 * Double.pi * 2_600 * t)
+            let crackEnvelope: Double = exp(-t * 120)
+            let envelope: Double = exp(-t * 38)
+            let mixed: Double = strikeLow * 0.55 + body * 0.35 + crack * 0.10 * crackEnvelope
+            return Float(mixed * envelope)
         }
 
+        var cushionLow: Double = 0
         buffers["cushion"] = makeBuffer(duration: 0.09) { t in
-            let noise = Double.random(in: -1...1)
-            var low = 0.0
-            low += (noise - low) * 0.08
-            let body = sin(2 * .pi * (88 - 34 * min(t / 0.08, 1)) * t)
-            return Float((low * 0.55 + body * 0.45) * exp(-t * 48))
+            let noise: Double = Double.random(in: -1...1)
+            cushionLow += (noise - cushionLow) * 0.08
+            let bodyFrequency: Double = 88 - 34 * min(t / 0.08, 1)
+            let body: Double = sin(2 * Double.pi * bodyFrequency * t)
+            let envelope: Double = exp(-t * 48)
+            let mixed: Double = cushionLow * 0.55 + body * 0.45
+            return Float(mixed * envelope)
         }
 
         buffers["pot"] = makeBuffer(duration: 0.3) { t in
-            let body = sin(2 * .pi * (215 - 149 * min(t / 0.2, 1)) * t)
-            let sub = sin(2 * .pi * (78 - 34 * min(t / 0.22, 1)) * t)
-            let noise = Double.random(in: -1...1)
-            return Float((body * 0.55 + sub * 0.3 + noise * 0.15) * exp(-t * 15))
+            let bodyFrequency: Double = 215 - 149 * min(t / 0.2, 1)
+            let body: Double = sin(2 * Double.pi * bodyFrequency * t)
+            let subFrequency: Double = 78 - 34 * min(t / 0.22, 1)
+            let sub: Double = sin(2 * Double.pi * subFrequency * t)
+            let noise: Double = Double.random(in: -1...1)
+            let envelope: Double = exp(-t * 15)
+            let mixed: Double = body * 0.55 + sub * 0.3 + noise * 0.15
+            return Float(mixed * envelope)
         }
 
         buffers["foul"] = makeBuffer(duration: 0.38) { t in
-            let first = t < 0.3 ? sin(2 * .pi * (178 - 32 * min(t / 0.13, 1)) * t) * exp(-t * 24) : 0
-            let second = t > 0.11 ? sin(2 * .pi * (132 - 36 * min((t - 0.11) / 0.2, 1)) * t) * exp(-(t - 0.11) * 18) : 0
+            var first: Double = 0
+            if t < 0.3 {
+                let frequency: Double = 178 - 32 * min(t / 0.13, 1)
+                first = sin(2 * Double.pi * frequency * t) * exp(-t * 24)
+            }
+
+            var second: Double = 0
+            if t > 0.11 {
+                let local: Double = t - 0.11
+                let frequency: Double = 132 - 36 * min(local / 0.2, 1)
+                second = sin(2 * Double.pi * frequency * t) * exp(-local * 18)
+            }
+
             return Float(first * 0.6 + second * 0.4)
         }
 
         buffers["win"] = makeBuffer(duration: 0.7) { t in
             func tone(_ frequency: Double, start: Double, decay: Double) -> Double {
                 guard t >= start else { return 0 }
-                let local = t - start
-                return sin(2 * .pi * frequency * local) * exp(-local * decay)
+                let local: Double = t - start
+                return sin(2 * Double.pi * frequency * local) * exp(-local * decay)
             }
-            let a = tone(392, start: 0, decay: 9)
-            let b = tone(523.25, start: 0.14, decay: 8)
-            let c = tone(659.25, start: 0.29, decay: 6)
+            let a: Double = tone(392, start: 0, decay: 9)
+            let b: Double = tone(523.25, start: 0.14, decay: 8)
+            let c: Double = tone(659.25, start: 0.29, decay: 6)
             return Float((a + b + c) * 0.33)
         }
     }
 
     private func makeBuffer(duration: Double, _ sample: (Double) -> Float) -> AVAudioPCMBuffer? {
-        let frames = AVAudioFrameCount(max(1, duration * format.sampleRate))
+        let frameCount = max(1, Int(duration * format.sampleRate))
+        let frames = AVAudioFrameCount(frameCount)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
               let channel = buffer.floatChannelData?[0] else {
             return nil
